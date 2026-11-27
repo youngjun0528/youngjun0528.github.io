@@ -2,15 +2,12 @@
 import I18nKey from "../../i18n/i18nKey";
 import { i18n } from "../../i18n/translation";
 import { getCategoryList } from "../../utils/content-utils";
+import { groupCategories } from "../../utils/category-groups";
 import ButtonLink from "../control/ButtonLink.astro";
 import WidgetLayout from "./WidgetLayout.astro";
 
 const categories = await getCategoryList();
-
-const COLLAPSED_HEIGHT = "7.5rem";
-const COLLAPSE_THRESHOLD = 5;
-
-const isCollapsed = categories.length >= COLLAPSE_THRESHOLD;
+const groupedCategories = groupCategories(categories);
 
 interface Props {
 	class?: string;
@@ -20,16 +17,25 @@ const className = Astro.props.class;
 const style = Astro.props.style;
 ---
 
-<WidgetLayout name={i18n(I18nKey.categories)} id="categories" isCollapsed={isCollapsed} collapsedHeight={COLLAPSED_HEIGHT}
+<WidgetLayout name={i18n(I18nKey.categories)} id="categories" isCollapsed={false}
                 class={className} style={style}
 >
-    {categories.map((c) =>
-        <ButtonLink
-            url={c.url}
-            badge={String(c.count)}
-            label={`View all posts in the ${c.name.trim()} category`}
-        >
-            {c.name.trim()}
-        </ButtonLink>
+    {groupedCategories.map((group) =>
+        <section class="mb-3 last:mb-0">
+            <h3 class="px-2 pt-2 pb-1 text-xs font-bold tracking-wide text-neutral-500 dark:text-neutral-400">
+                {group.name}
+            </h3>
+            <div class="ml-2 border-l border-[var(--line-divider)] pl-2">
+                {group.categories.map((category) =>
+                    <ButtonLink
+                        url={category.url}
+                        badge={String(category.count)}
+                        label={`View all posts in the ${category.name.trim()} category`}
+                    >
+                        {category.name.trim()}
+                    </ButtonLink>
+                )}
+            </div>
+        </section>
     )}
 </WidgetLayout>

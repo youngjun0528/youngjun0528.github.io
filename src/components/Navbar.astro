@@ -2,7 +2,11 @@
 import { Icon } from "astro-icon/components";
 import { navBarConfig, siteConfig } from "../config";
 import { LinkPresets } from "../constants/link-presets";
+import I18nKey from "../i18n/i18nKey";
+import { i18n } from "../i18n/translation";
 import { LinkPreset, type NavBarLink } from "../types/config";
+import { getCategoryList } from "../utils/content-utils";
+import { groupCategories } from "../utils/category-groups";
 import { url } from "../utils/url-utils";
 import LightDarkSwitch from "./LightDarkSwitch.svelte";
 import Search from "./Search.svelte";
@@ -10,6 +14,8 @@ import DisplaySettings from "./widget/DisplaySettings.svelte";
 import NavMenuPanel from "./widget/NavMenuPanel.astro";
 
 const className = Astro.props.class;
+const categories = await getCategoryList();
+const categoryGroups = groupCategories(categories);
 
 let links: NavBarLink[] = navBarConfig.links.map(
 	(item: NavBarLink | LinkPreset): NavBarLink => {
@@ -42,6 +48,27 @@ let links: NavBarLink[] = navBarConfig.links.map(
                     </div>
                 </a>;
             })}
+            <details id="nav-categories-menu" class="relative">
+                <summary class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95 cursor-pointer list-none flex items-center gap-1">
+                    {i18n(I18nKey.categories)}
+                    <Icon name="material-symbols:keyboard-arrow-down-rounded" class="text-[1.25rem]"></Icon>
+                </summary>
+                <div class="absolute right-0 top-full z-[60] mt-1 min-w-64 max-h-[min(32rem,calc(100vh-6rem))] overflow-y-auto rounded-xl border border-[var(--line-color)] bg-[var(--card-bg)] p-2 shadow-xl">
+                    {categoryGroups.map((group) => (
+                        <section class="mb-2 last:mb-0">
+                            <h3 class="px-3 pt-2 pb-1 text-xs font-bold tracking-wide text-neutral-500 dark:text-neutral-400">{group.name}</h3>
+                            <div class="ml-2 border-l border-[var(--line-divider)] pl-2">
+                                {group.categories.map((category) => (
+                                    <a href={category.url} class="flex items-center justify-between gap-6 rounded-lg px-3 py-2 text-sm transition hover:bg-[var(--btn-plain-bg-hover)]">
+                                        <span>{category.name}</span>
+                                        <span class="text-xs text-black/45 dark:text-white/45">{category.count}</span>
+                                    </a>
+                                ))}
+                            </div>
+                        </section>
+                    ))}
+                </div>
+            </details>
         </div>
         <div class="flex">
             <!--<SearchPanel client:load>-->
@@ -56,7 +83,7 @@ let links: NavBarLink[] = navBarConfig.links.map(
                 <Icon name="material-symbols:menu-rounded" class="text-[1.25rem]"></Icon>
             </button>
         </div>
-        <NavMenuPanel links={links}></NavMenuPanel>
+        <NavMenuPanel links={links} categoryGroups={categoryGroups}></NavMenuPanel>
         <DisplaySettings client:only="svelte"></DisplaySettings>
     </div>
 </div>
@@ -102,6 +129,20 @@ function loadButtonScript() {
 }
 
 loadButtonScript();
+
+document.addEventListener("click", (event) => {
+    const menu = document.getElementById("nav-categories-menu");
+    const target = event.target;
+    if (!(menu instanceof HTMLDetailsElement) || !menu.open || !(target instanceof Node)) return;
+
+    const clickedLink = target instanceof Element
+        ? target.closest("a")
+        : target.parentElement?.closest("a");
+
+    if (!menu.contains(target) || clickedLink) {
+        menu.open = false;
+    }
+});
 </script>
 
 {import.meta.env.PROD && <script is:inline define:vars={{scriptUrl: url('/pagefind/pagefind.js')}}>

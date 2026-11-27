@@ -1,15 +1,19 @@
 ---
 import { Icon } from "astro-icon/components";
+import { i18n } from "../../i18n/translation";
+import I18nKey from "../../i18n/i18nKey";
 import { type NavBarLink } from "../../types/config";
+import { type CategoryGroup } from "../../utils/category-groups";
 import { url } from "../../utils/url-utils";
 
 interface Props {
 	links: NavBarLink[];
+	categoryGroups: CategoryGroup[];
 }
 
-const links = Astro.props.links;
+const { links, categoryGroups } = Astro.props;
 ---
-<div id="nav-menu-panel" class:list={["float-panel float-panel-closed absolute transition-all fixed right-4 px-2 py-2"]}>
+<div id="nav-menu-panel" class:list={["float-panel float-panel-closed absolute transition-all fixed right-4 px-2 py-2 max-h-[calc(100vh-6rem)] overflow-y-auto"]}>
     {links.map((link) => (
         <a href={link.external ? link.url : url(link.url)} class="group flex justify-between items-center py-2 pl-3 pr-1 rounded-lg gap-8
             hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)] transition
@@ -29,4 +33,25 @@ const links = Astro.props.links;
             </Icon>}
         </a>
     ))}
+    <details class="px-1">
+        <summary class="group flex cursor-pointer list-none items-center justify-between gap-8 rounded-lg py-2 pl-2 pr-1 transition hover:bg-[var(--btn-plain-bg-hover)]">
+            <span class="font-bold text-black/75 transition group-hover:text-[var(--primary)] dark:text-white/75">{i18n(I18nKey.categories)}</span>
+            <Icon name="material-symbols:keyboard-arrow-down-rounded" class="text-[1.25rem] text-[var(--primary)]"></Icon>
+        </summary>
+        <div class="ml-2">
+            {categoryGroups.map((group) => (
+                <section class="mb-2 last:mb-0">
+                    <h3 class="px-2 pt-2 pb-1 text-xs font-bold tracking-wide text-neutral-500 dark:text-neutral-400">{group.name}</h3>
+                    <div class="ml-2 border-l border-[var(--line-divider)] pl-2">
+                        {group.categories.map((category) => (
+                            <a href={category.url} class="flex items-center justify-between gap-6 rounded-lg py-2 pl-3 pr-2 text-sm transition hover:bg-[var(--btn-plain-bg-hover)]">
+                                <span>{category.name}</span>
+                                <span class="text-xs text-black/45 dark:text-white/45">{category.count}</span>
+                            </a>
+                        ))}
+                    </div>
+                </section>
+            ))}
+        </div>
+    </details>
 </div>
