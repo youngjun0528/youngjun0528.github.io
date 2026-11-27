@@ -22,6 +22,6 @@ The generated site is written to `dist/`.
 
 ## Content
 
-Blog posts are stored in `src/content/posts/` as Markdown files. The original Writerside source is retained under `Writerside/` during the migration.
+Blog posts are stored in `src/content/posts/` as Markdown files. Editable Draw.io diagram sources are kept in `docs/source-diagrams/`.
 
 Site title, language, theme colors, banner, profile, and navigation are configured in `src/config.ts`.
