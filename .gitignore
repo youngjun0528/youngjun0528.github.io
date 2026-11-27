@@ -1,3 +1,13 @@
 /Writerside/temp_images/drawio/.*.bkp
 /Writerside/images/*.bkp
 /.idea/*
+
+# Astro
+dist/
+.astro/
+node_modules/
+
+# Local environment
+.env
+.env.production
+.DS_Store

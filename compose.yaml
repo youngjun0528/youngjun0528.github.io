@@ -1,0 +1,12 @@
+services:
+  site:
+    build: .
+    ports:
+      - "4321:4321"
+    volumes:
+      - .:/app
+      - site_node_modules:/app/node_modules
+    command: sh -c "pnpm install --frozen-lockfile && pnpm dev --host 0.0.0.0"
+
+volumes:
+  site_node_modules:
