@@ -17,6 +17,20 @@ Astro와 [Fuwari](https://github.com/saicaca/fuwari) 테마로 만든 한국어 
 
 Node.js와 pnpm을 호스트에 설치하지 않아도 아래 Docker 명령으로 개발과 빌드를 할 수 있습니다.
 
+저장소 폴더의 위치와 관계없이 스크립트 경로를 기준으로 실행하려면 `docker_build.sh`를 사용합니다.
+
+```sh
+./docker_build.sh start    # 개발 컨테이너 빌드 후 백그라운드 실행 (기본값)
+./docker_build.sh check    # Astro 및 타입 검사
+./docker_build.sh build    # 검사 후 정적 사이트와 Pagefind 검색 인덱스 빌드
+./docker_build.sh preview  # 빌드 결과 미리보기
+./docker_build.sh logs     # 개발 서버 로그 보기
+./docker_build.sh status   # 컨테이너 상태 보기
+./docker_build.sh stop     # 컨테이너 중지
+```
+
+스크립트는 실행 위치가 아니라 스크립트가 있는 디렉터리를 프로젝트 루트로 사용합니다.
+
 ### 개발 서버 실행
 
 저장소 루트에서 다음을 실행합니다.
