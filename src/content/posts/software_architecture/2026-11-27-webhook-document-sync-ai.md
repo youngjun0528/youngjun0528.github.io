@@ -4,7 +4,7 @@ published: 2026-11-27
 description: "이벤트 수신부터 정규화·저장·검색 인덱싱까지의 흐름과 AI 기능을 안전하게 단계적으로 추가하는 방법을 설명합니다."
 tags: ["Webhook", "AWS", "RAG", "AI"]
 category: "Software Architecture"
-draft: true
+draft: false
 lang: "ko"
 ---
 

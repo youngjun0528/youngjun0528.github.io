@@ -4,7 +4,7 @@ published: 2026-11-27
 description: "구문 트리 인덱싱과 언어 서버의 의미 기반 탐색을 비교하고 Code Index MCP와 Serena를 선택하는 기준을 정리합니다."
 tags: ["MCP", "AST", "LSP", "Programming"]
 category: "Programming"
-draft: true
+draft: false
 lang: "ko"
 ---
 

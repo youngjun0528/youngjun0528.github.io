@@ -4,7 +4,7 @@ published: 2026-11-27
 description: "Presidio의 사용자 정의 recognizer에 패턴·문맥·Shannon 엔트로피를 조합할 때의 역할과 한계를 설명합니다."
 tags: ["Python", "Security", "Presidio"]
 category: "Programming"
-draft: true
+draft: false
 lang: "ko"
 ---
 

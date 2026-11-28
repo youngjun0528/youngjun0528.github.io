@@ -4,7 +4,7 @@ published: 2026-11-27
 description: "벡터 검색, GraphRAG, 사람이 검토하는 지식 문서의 역할을 구분하고 중복 인덱싱과 최신성 문제를 다룹니다."
 tags: ["RAG", "GraphRAG", "LightRAG", "Knowledge Base"]
 category: "Software Architecture"
-draft: true
+draft: false
 lang: "ko"
 ---
 

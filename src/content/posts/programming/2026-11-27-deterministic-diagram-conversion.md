@@ -4,7 +4,7 @@ published: 2026-11-27
 description: "여러 다이어그램 포맷을 Mermaid로 바꾸는 파서를 공통 중간 표현과 테스트 가능한 변환 단계로 나누는 방법을 소개합니다."
 tags: ["Python", "Mermaid", "Diagrams", "Parser"]
 category: "Programming"
-draft: true
+draft: false
 lang: "ko"
 ---
 

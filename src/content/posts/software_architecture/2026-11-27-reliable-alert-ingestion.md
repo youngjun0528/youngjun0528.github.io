@@ -4,7 +4,7 @@ published: 2026-11-27
 description: "외부 시스템의 알림을 인증·저장·비동기 분배하고, 재시도와 감사 기록을 관리하는 패턴을 정리합니다."
 tags: ["Webhook", "FastAPI", "System Design"]
 category: "Software Architecture"
-draft: true
+draft: false
 lang: "ko"
 ---
 

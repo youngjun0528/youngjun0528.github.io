@@ -4,7 +4,7 @@ published: 2026-11-27
 description: "여러 MCP 서버를 게이트웨이 뒤에 둘 때 인증·권한·관리면·로그·프로토콜 호환성을 분리하는 기준을 설명합니다."
 tags: ["MCP", "Gateway", "Security", "AWS"]
 category: "Software Architecture"
-draft: true
+draft: false
 lang: "ko"
 ---
 

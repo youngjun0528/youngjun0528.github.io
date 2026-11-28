@@ -4,7 +4,7 @@ published: 2026-11-27
 description: "UTC 저장, 명시적인 시간대 변환, epoch 단위와 DST 경계를 구분해 관측 데이터의 시간을 올바르게 표시하는 방법입니다."
 tags: ["Python", "DateTime", "Observability"]
 category: "Programming"
-draft: true
+draft: false
 lang: "ko"
 ---
 

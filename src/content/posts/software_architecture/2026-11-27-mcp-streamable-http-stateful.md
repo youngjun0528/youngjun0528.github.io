@@ -4,7 +4,7 @@ published: 2026-11-27
 description: "stdio와 Streamable HTTP의 차이, MCP 2026-07-28의 세션리스 전송 방식, FastMCP에서 애플리케이션 상태를 유지하는 방법을 정리합니다."
 tags: ["MCP", "FastMCP", "HTTP"]
 category: "Software Architecture"
-draft: true
+draft: false
 lang: "ko"
 ---
 
