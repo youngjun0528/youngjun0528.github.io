@@ -1,0 +1,6 @@
+.git
+.idea
+.astro
+dist
+node_modules
+Writerside

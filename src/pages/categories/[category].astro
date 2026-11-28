@@ -1,0 +1,41 @@
+---
+import type { GetStaticPaths } from "astro";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+import PostList from "@components/PostList.astro";
+import { getSortedPosts } from "@utils/content-utils";
+import { getCategorySlug } from "@utils/url-utils";
+
+export const getStaticPaths = (async () => {
+	const posts = await getSortedPosts();
+	const categories = new Map<
+		string,
+		{ name: string; posts: typeof posts }
+	>();
+	const uncategorizedName = i18n(I18nKey.uncategorized);
+
+	for (const post of posts) {
+		const name = post.data.category?.trim() || uncategorizedName;
+		const slug = getCategorySlug(post.data.category);
+		const existing = categories.get(slug);
+		if (existing && existing.name !== name) {
+			throw new Error(`Category slug collision for "${existing.name}" and "${name}".`);
+		}
+		const category = existing ?? { name, posts: [] };
+		category.posts.push(post);
+		categories.set(slug, category);
+	}
+
+	return [...categories.entries()].map(([slug, category]) => ({
+		params: { category: slug },
+		props: category,
+	}));
+}) satisfies GetStaticPaths;
+
+const { name, posts } = Astro.props;
+---
+
+<MainGridLayout title={name} activeCategory={name}>
+	<PostList entries={posts}></PostList>
+</MainGridLayout>

@@ -1,0 +1,6 @@
+---
+import PostList from "./PostList.astro";
+
+const { page } = Astro.props;
+---
+<PostList entries={page.data}></PostList>
