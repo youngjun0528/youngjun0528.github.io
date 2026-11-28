@@ -17,7 +17,7 @@ export const siteConfig: SiteConfig = {
 	},
 	banner: {
 		enable: true,
-		src: "/images/site-banner.svg",
+		src: "/images/developer-banner.svg",
 		position: "center",
 		credit: {
 			enable: false,
@@ -35,8 +35,8 @@ export const siteConfig: SiteConfig = {
 export const navBarConfig: NavBarConfig = {
 	links: [
 		LinkPreset.Home,
-		LinkPreset.Archive,
 		LinkPreset.About,
+		LinkPreset.Archive,
 		{
 			name: "GitHub",
 			url: "https://github.com/youngjun0528",

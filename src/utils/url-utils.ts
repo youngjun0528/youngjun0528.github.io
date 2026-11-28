@@ -27,8 +27,19 @@ export function getCategoryUrl(category: string | null): string {
 		category.trim() === "" ||
 		category.trim().toLowerCase() === i18n(I18nKey.uncategorized).toLowerCase()
 	)
-		return url("/archive/?uncategorized=true");
-	return url(`/archive/?category=${encodeURIComponent(category.trim())}`);
+		return url("/categories/uncategorized/");
+	return url(`/categories/${getCategorySlug(category)}/`);
+}
+
+export function getCategorySlug(category: string | null): string {
+	if (!category || category.trim() === "") return "uncategorized";
+
+	return category
+		.normalize("NFKC")
+		.trim()
+		.toLocaleLowerCase()
+		.replace(/[^\p{L}\p{N}]+/gu, "-")
+		.replace(/^-|-$/g, "");
 }
 
 export function getDir(path: string): string {

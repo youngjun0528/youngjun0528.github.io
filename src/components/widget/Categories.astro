@@ -12,9 +12,11 @@ const groupedCategories = groupCategories(categories);
 interface Props {
 	class?: string;
 	style?: string;
+	activeCategory?: string | null;
 }
 const className = Astro.props.class;
 const style = Astro.props.style;
+const activeCategory = Astro.props.activeCategory?.trim().toLocaleLowerCase();
 ---
 
 <WidgetLayout name={i18n(I18nKey.categories)} id="categories" isCollapsed={false}
@@ -31,6 +33,8 @@ const style = Astro.props.style;
                         url={category.url}
                         badge={String(category.count)}
                         label={`View all posts in the ${category.name.trim()} category`}
+                        categoryName={category.name.trim()}
+                        active={activeCategory === category.name.trim().toLocaleLowerCase()}
                     >
                         {category.name.trim()}
                     </ButtonLink>

@@ -9,18 +9,13 @@ export let tags: string[] = [];
 export let categories: string[] = [];
 export let sortedPosts: Post[] = [];
 
-const params = new URLSearchParams(window.location.search);
-tags = params.has("tag") ? params.getAll("tag") : [];
-categories = params.has("category") ? params.getAll("category") : [];
-const uncategorized = params.get("uncategorized");
-
 interface Post {
 	slug: string;
 	data: {
 		title: string;
 		tags: string[];
 		category?: string | null;
-		published: Date;
+		published: Date | string;
 	};
 }
 
@@ -29,11 +24,31 @@ interface Group {
 	posts: Post[];
 }
 
-let groups: Group[] = [];
+function groupPosts(posts: Post[]): Group[] {
+	const grouped = posts.reduce(
+		(acc, post) => {
+			const year = new Date(post.data.published).getFullYear();
+			if (!acc[year]) acc[year] = [];
+			acc[year].push(post);
+			return acc;
+		},
+		{} as Record<number, Post[]>,
+	);
 
-function formatDate(date: Date) {
-	const month = (date.getMonth() + 1).toString().padStart(2, "0");
-	const day = date.getDate().toString().padStart(2, "0");
+	return Object.keys(grouped)
+		.map((yearStr) => ({
+			year: Number.parseInt(yearStr, 10),
+			posts: grouped[Number.parseInt(yearStr, 10)],
+		}))
+		.sort((a, b) => b.year - a.year);
+}
+
+let groups: Group[] = groupPosts(sortedPosts);
+
+function formatDate(date: Date | string) {
+	const published = new Date(date);
+	const month = (published.getMonth() + 1).toString().padStart(2, "0");
+	const day = published.getDate().toString().padStart(2, "0");
 	return `${month}-${day}`;
 }
 
@@ -41,8 +56,12 @@ function formatTag(tagList: string[]) {
 	return tagList.map((t) => `#${t}`).join(" ");
 }
 
-onMount(async () => {
+onMount(() => {
 	let filteredPosts: Post[] = sortedPosts;
+	const params = new URLSearchParams(window.location.search);
+	tags = params.getAll("tag");
+	categories = params.getAll("category");
+	const uncategorized = params.get("uncategorized");
 
 	if (tags.length > 0) {
 		filteredPosts = filteredPosts.filter(
@@ -62,30 +81,14 @@ onMount(async () => {
 		filteredPosts = filteredPosts.filter((post) => !post.data.category);
 	}
 
-	const grouped = filteredPosts.reduce(
-		(acc, post) => {
-			const year = post.data.published.getFullYear();
-			if (!acc[year]) {
-				acc[year] = [];
-			}
-			acc[year].push(post);
-			return acc;
-		},
-		{} as Record<number, Post[]>,
-	);
-
-	const groupedPostsArray = Object.keys(grouped).map((yearStr) => ({
-		year: Number.parseInt(yearStr, 10),
-		posts: grouped[Number.parseInt(yearStr, 10)],
-	}));
-
-	groupedPostsArray.sort((a, b) => b.year - a.year);
-
-	groups = groupedPostsArray;
+	groups = groupPosts(filteredPosts);
 });
 </script>
 
 <div class="card-base px-8 py-6">
+    {#if groups.length === 0}
+        <p class="py-8 text-center text-50">조건에 맞는 게시글이 없습니다.</p>
+    {/if}
     {#each groups as group}
         <div>
             <div class="flex flex-row w-full items-center h-[3.75rem]">

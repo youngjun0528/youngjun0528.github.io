@@ -1,7 +1,9 @@
 ---
-import "@fontsource/roboto/400.css";
-import "@fontsource/roboto/500.css";
-import "@fontsource/roboto/700.css";
+import "@fontsource/ibm-plex-sans-kr/400.css";
+import "@fontsource/ibm-plex-sans-kr/500.css";
+import "@fontsource/ibm-plex-sans-kr/600.css";
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/jetbrains-mono/wght-italic.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
 import { profileConfig, siteConfig } from "@/config";
@@ -73,7 +75,7 @@ const bannerOffset =
 ---
 
 <!DOCTYPE html>
-<html lang={siteLang} class="bg-[var(--page-bg)] transition text-[14px] md:text-[16px]"
+<html lang={siteLang} class="bg-[var(--page-bg)] transition text-[14px] md:text-[16px] font-sans"
 	  data-overlayscrollbars-initialize
 >
 	<head>
@@ -370,6 +372,32 @@ function init() {
 	loadHue();
 	initCustomScrollbar();
 	showBanner();
+	updateActiveCategory();
+}
+
+function updateActiveCategory() {
+	const params = new URLSearchParams(window.location.search);
+	const uncategorizedName = params.has("uncategorized")
+		? document.querySelector<HTMLAnchorElement>(
+				'#categories a[href*="uncategorized=true"]',
+			)?.dataset.categoryName
+		: null;
+	const category =
+		document.getElementById("post-container")?.dataset.category ||
+		params.get("category") ||
+		uncategorizedName;
+
+	document
+		.querySelectorAll<HTMLAnchorElement>("#categories a[data-category-name]")
+		.forEach((link) => {
+			const isActive = link.dataset.categoryName === category;
+			if (isActive) {
+				link.setAttribute("aria-current", "true");
+			} else {
+				link.removeAttribute("aria-current");
+			}
+			link.classList.toggle("category-current", isActive);
+		});
 }
 
 /* Load settings when entering the site */
@@ -446,6 +474,7 @@ const setup = () => {
             if (toc) {
                 toc.classList.remove('toc-not-ready')
             }
+			updateActiveCategory()
         }, 200)
 	});
 }

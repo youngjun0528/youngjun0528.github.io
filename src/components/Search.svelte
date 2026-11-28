@@ -3,33 +3,26 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import { url } from "@utils/url-utils.ts";
+import {
+	loadSearchIndex,
+	searchLocalDocuments,
+	searchPagefind,
+	type SearchDocument,
+	type SearchResult,
+} from "@utils/search-utils";
 import { onMount } from "svelte";
-import type { SearchResult } from "@/global";
 
 let keywordDesktop = "";
 let keywordMobile = "";
 let result: SearchResult[] = [];
 let isSearching = false;
 let pagefindLoaded = false;
+let searchIndexLoaded = false;
 let initialized = false;
+let searchError = "";
+let searchGeneration = 0;
 
-const fakeResult: SearchResult[] = [
-	{
-		url: url("/"),
-		meta: {
-			title: "This Is a Fake Search Result",
-		},
-		excerpt:
-			"Because the search cannot work in the <mark>dev</mark> environment.",
-	},
-	{
-		url: url("/"),
-		meta: {
-			title: "If You Want to Test the Search",
-		},
-		excerpt: "Try running <mark>npm build && npm preview</mark> instead.",
-	},
-];
+let searchIndex: SearchDocument[] = [];
 
 const togglePanel = () => {
 	const panel = document.getElementById("search-panel");
@@ -48,9 +41,13 @@ const setPanelVisibility = (show: boolean, isDesktop: boolean): void => {
 };
 
 const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
-	if (!keyword) {
+	const generation = ++searchGeneration;
+
+	if (!keyword.trim()) {
 		setPanelVisibility(false, isDesktop);
 		result = [];
+		searchError = "";
+		isSearching = false;
 		return;
 	}
 
@@ -59,69 +56,76 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 	}
 
 	isSearching = true;
+	searchError = "";
+	setPanelVisibility(true, isDesktop);
 
 	try {
 		let searchResults: SearchResult[] = [];
 
 		if (import.meta.env.PROD && pagefindLoaded && window.pagefind) {
-			const response = await window.pagefind.search(keyword);
-			searchResults = await Promise.all(
-				response.results.map((item) => item.data()),
-			);
+			searchResults = await searchPagefind(keyword, 10);
 		} else if (import.meta.env.DEV) {
-			searchResults = fakeResult;
+			if (!searchIndexLoaded) {
+				throw new Error("Development search index is not available.");
+			}
+			searchResults = searchLocalDocuments(searchIndex, keyword, 10);
 		} else {
-			searchResults = [];
-			console.error("Pagefind is not available in production environment.");
+			throw new Error("Pagefind search index is not available.");
 		}
 
+		if (generation !== searchGeneration) return;
 		result = searchResults;
-		setPanelVisibility(result.length > 0, isDesktop);
 	} catch (error) {
+		if (generation !== searchGeneration) return;
 		console.error("Search error:", error);
 		result = [];
-		setPanelVisibility(false, isDesktop);
+		searchError = "검색 인덱스를 불러오지 못했습니다.";
+		setPanelVisibility(true, isDesktop);
 	} finally {
-		isSearching = false;
+		if (generation === searchGeneration) isSearching = false;
 	}
 };
 
 onMount(() => {
-	const initializeSearch = () => {
+	const initializeSearch = (errorMessage = "") => {
 		initialized = true;
 		pagefindLoaded =
 			typeof window !== "undefined" &&
 			!!window.pagefind &&
 			typeof window.pagefind.search === "function";
-		console.log("Pagefind status on init:", pagefindLoaded);
+		searchError =
+			errorMessage ||
+			(pagefindLoaded || import.meta.env.DEV
+				? ""
+				: "검색 인덱스를 불러오지 못했습니다.");
 		if (keywordDesktop) search(keywordDesktop, true);
 		if (keywordMobile) search(keywordMobile, false);
 	};
 
 	if (import.meta.env.DEV) {
-		console.log(
-			"Pagefind is not available in development mode. Using mock data.",
-		);
-		initializeSearch();
+		loadSearchIndex()
+			.then((documents) => {
+				searchIndex = documents;
+				searchIndexLoaded = true;
+				initializeSearch();
+			})
+			.catch((error: unknown) => {
+				console.error("Failed to load search index:", error);
+				initializeSearch("검색 인덱스를 불러오지 못했습니다.");
+			});
 	} else {
 		document.addEventListener("pagefindready", () => {
-			console.log("Pagefind ready event received.");
 			initializeSearch();
 		});
 		document.addEventListener("pagefindloaderror", () => {
-			console.warn(
-				"Pagefind load error event received. Search functionality will be limited.",
-			);
-			initializeSearch(); // Initialize with pagefindLoaded as false
+			initializeSearch("검색 인덱스를 불러오지 못했습니다.");
 		});
 
-		// Fallback in case events are not caught or pagefind is already loaded by the time this script runs
 		setTimeout(() => {
 			if (!initialized) {
-				console.log("Fallback: Initializing search after timeout.");
 				initializeSearch();
 			}
-		}, 2000); // Adjust timeout as needed
+		}, 2000);
 	}
 });
 
@@ -136,6 +140,14 @@ $: if (initialized && keywordMobile) {
 		await search(keywordMobile, false);
 	})();
 }
+
+function openSearchResults(event: KeyboardEvent, keyword: string): void {
+	if (event.key !== "Enter" || !keyword.trim()) return;
+	event.preventDefault();
+	window.location.assign(
+		`${url("/search/")}?q=${encodeURIComponent(keyword.trim())}`,
+	);
+}
 </script>
 
 <!-- search bar for desktop view -->
@@ -145,6 +157,7 @@ $: if (initialized && keywordMobile) {
 ">
     <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
     <input placeholder="{i18n(I18nKey.search)}" bind:value={keywordDesktop} on:focus={() => search(keywordDesktop, true)}
+           on:keydown={(event) => openSearchResults(event, keywordDesktop)}
            class="transition-all pl-10 text-sm bg-transparent outline-0
          h-full w-40 active:w-60 focus:w-60 text-black/50 dark:text-white/50"
     >
@@ -166,7 +179,8 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
   ">
         <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
-        <input placeholder="Search" bind:value={keywordMobile}
+        <input placeholder={i18n(I18nKey.search)} bind:value={keywordMobile}
+               on:keydown={(event) => openSearchResults(event, keywordMobile)}
                class="pl-10 absolute inset-0 text-sm bg-transparent outline-0
                focus:w-60 text-black/50 dark:text-white/50"
         >
@@ -180,11 +194,20 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
             <div class="transition text-90 inline-flex font-bold group-hover:text-[var(--primary)]">
                 {item.meta.title}<Icon icon="fa6-solid:chevron-right" class="transition text-[0.75rem] translate-x-1 my-auto text-[var(--primary)]"></Icon>
             </div>
-            <div class="transition text-sm text-50">
-                {@html item.excerpt}
-            </div>
         </a>
     {/each}
+    {#if searchError}
+        <p class="px-3 py-3 text-sm text-red-600 dark:text-red-400">{searchError}</p>
+    {:else if isSearching}
+        <p class="px-3 py-3 text-sm text-50">검색 중...</p>
+    {:else if (keywordDesktop || keywordMobile) && result.length === 0}
+        <p class="px-3 py-3 text-sm text-50">검색 결과가 없습니다.</p>
+    {/if}
+    {#if keywordDesktop || keywordMobile}
+        <p class="border-t border-[var(--line-divider)] px-3 py-2 text-xs text-50">
+            Enter를 눌러 전체 검색 결과 보기
+        </p>
+    {/if}
 </div>
 
 <style>

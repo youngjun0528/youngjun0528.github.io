@@ -1,0 +1,8 @@
+---
+import SearchResults from "@components/SearchResults.svelte";
+import MainGridLayout from "@layouts/MainGridLayout.astro";
+---
+
+<MainGridLayout title="검색 결과">
+	<SearchResults client:load></SearchResults>
+</MainGridLayout>
